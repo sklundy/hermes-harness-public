@@ -1,0 +1,95 @@
+# TIMESTAMP START 2026-12-24T18:26:34-05:00 | REVISION R000121
+name: Official Hermes compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/upstream-compatibility.yml
+      # TIMESTAMP START 2026-12-24T18:42:38-05:00 | REVISION R000124
+      - native-host/tests/test_portable.py
+      # TIMESTAMP START 2026-12-24T19:27:31-05:00 | REVISION R000134
+      - native-host/tests/test_bound_upstream.py
+      # TIMESTAMP START 2026-12-24T20:25:39-05:00 | REVISION R000147
+      - native-host/tests/test_windows_named_pipe_fixture.py
+      - native-host/tests/windows_ci_owner.py
+      - core/windows_job.py
+      # TIMESTAMP END 2026-12-24T20:25:39-05:00 | REVISION R000147
+      # TIMESTAMP END 2026-12-24T19:27:31-05:00 | REVISION R000134
+      - native-host/receiver/local_model.py
+      - native-host/receiver/inference.py
+      # TIMESTAMP START 2026-12-24T20:53:22-05:00 | REVISION R000150
+      - native-host/receiver/standing_receiver.py
+      # TIMESTAMP END 2026-12-24T20:53:22-05:00 | REVISION R000150
+      # TIMESTAMP END 2026-12-24T18:42:38-05:00 | REVISION R000124
+      # TIMESTAMP START 2026-12-24T22:10:34-05:00 | REVISION R000163
+      - core/hermes_bound_bridge.py
+      - core/standing_queue_gate.py
+      - core/backend_contract.py
+      - core/broker.py
+      - native-host/receiver/standing_host.py
+      - native-host/receiver/windows_standing_host.py
+      - native-host/receiver/windows_message_pipe.py
+      - native-host/receiver/windows_message_client.py
+      - native-host/receiver/managed_tick.py
+      - native-host/server/host.py
+      - native-host/server/permissions_local.py
+      # TIMESTAMP END 2026-12-24T22:10:34-05:00 | REVISION R000163
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14"
+      - name: Install and test pinned official Hermes (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: native-host
+        run: |
+          set -eu
+          UPSTREAM="$RUNNER_TEMP/hermes-compat"
+          git clone --depth 1 --branch v1.1.1 https://github.com/NousResearch/hermes-agent.git "$UPSTREAM"
+          test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec"
+          python -m venv "$UPSTREAM/venv"
+          "$UPSTREAM/venv/bin/python3" -m pip install --disable-pip-version-check -e "$UPSTREAM"
+          TEST_HOME="$(mktemp -d)"
+          HOME="$TEST_HOME" HLJ_TEST_HERMES_ROOT="$UPSTREAM" python -B -m unittest discover -s tests -p test_portable.py -k installed_agent_foreground -v
+          # TIMESTAMP START 2026-12-24T19:27:31-05:00 | REVISION R000134
+          HOME="$TEST_HOME" HLJ_TEST_HERMES_ROOT="$UPSTREAM" python -B -m unittest discover -s tests -p test_bound_upstream.py -v
+          # TIMESTAMP END 2026-12-24T19:27:31-05:00 | REVISION R000134
+      - name: Install and test pinned official Hermes (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: native-host
+        run: |
+          $ErrorActionPreference = "Stop"
+          $upstream = Join-Path $env:RUNNER_TEMP "hermes-compat"
+          git clone --depth 1 --branch v1.1.1 https://github.com/NousResearch/hermes-agent.git "$upstream"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git -C "$upstream" rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec") { throw "Pinned upstream mismatch" }
+          python -m venv "$upstream/venv"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$upstream/venv/Scripts/python.exe" -m pip install --disable-pip-version-check -e "$upstream"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --disable-pip-version-check pywin32==312
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $homeDir = Join-Path $env:RUNNER_TEMP "hlj-compat-home"
+          New-Item -ItemType Directory -Path $homeDir | Out-Null
+          $env:HOME = $homeDir
+          $env:USERPROFILE = $homeDir
+          $env:HLJ_TEST_HERMES_ROOT = $upstream
+          python -B tests/windows_ci_owner.py --installed-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# TIMESTAMP END 2026-12-24T18:26:34-05:00 | REVISION R000121

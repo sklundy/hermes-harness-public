@@ -1,0 +1,5 @@
+interface:
+  display_name: Hermes Local Jobs
+  short_description: Local text jobs and PDF OCR
+policy:
+  allow_implicit_invocation: true

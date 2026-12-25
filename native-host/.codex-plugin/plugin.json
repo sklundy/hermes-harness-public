@@ -1,0 +1,39 @@
+{
+  "interface": {
+    "category": "Productivity",
+    "composerIcon": "./assets/icon.svg",
+    "developerName": "Stewart Lundy",
+    "displayName": "Hermes Local Jobs",
+    "logo": "./assets/icon.svg",
+    "longDescription": "Use an existing Hermes queue or set up a local text model on macOS, Windows or Linux. Pair computers through Hermes Machines with per-owner limits. Choose PDFs for local OCR and verified searchable copies. Open settings to manage permissions and check dependencies.",
+    "shortDescription": "Local text jobs and PDF OCR",
+    "capabilities": [],
+    "defaultPrompt": null
+  },
+  "name": "hermes-local-jobs",
+  "version": "0.4.0",
+  "description": "Run text jobs on your local Hermes model or an approved private computer. Make searchable copies of selected PDFs locally.",
+  "author": {
+    "name": "Stewart Lundy"
+  },
+  "keywords": [
+    "Hermes Local Jobs",
+    "Hermes",
+    "Inkling 2 Mini",
+    "OCR",
+    "searchable PDF",
+    "local jobs",
+    "Hermes Machines",
+    "private jobs",
+    "SSH",
+    "local models",
+    "Ollama",
+    "LM Studio",
+    "llama.cpp",
+    "Windows",
+    "Linux",
+    "macOS"
+  ],
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}
