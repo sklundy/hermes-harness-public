@@ -3,6 +3,7 @@
 import argparse,json,re,sys
 from pathlib import Path
 ALLOWED={"$schema","name","version","description","author","homepage","repository","license","keywords","extensions"}
+EXPECTED_PLUGIN_NAME='hermes-harness'
 PLUGIN_SCHEMA="https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 NAME=re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 VERSION=re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\Z")
@@ -10,7 +11,7 @@ def verify(root):
     root=Path(root)
     m=json.loads((root/"plugin.json").read_text(encoding="utf-8"))
     if not isinstance(m,dict) or set(m)-ALLOWED:raise ValueError("Unsupported manifest fields")
-    if m.get("$schema")!=PLUGIN_SCHEMA or not NAME.fullmatch(m.get("name","")) or len(m["name"])>64 or root.name!=m["name"]:raise ValueError("Invalid plugin identity")
+    if m.get("$schema")!=PLUGIN_SCHEMA or not NAME.fullmatch(m.get("name","")) or len(m["name"])>64 or m["name"]!=EXPECTED_PLUGIN_NAME:raise ValueError("Invalid plugin identity")
     if not VERSION.fullmatch(m.get("version","")) or not m.get("description"):raise ValueError("Version or description missing")
     skill=root/"skills"/m["name"]/"SKILL.md"
     if not skill.is_file():raise ValueError("Missing fixed-location skill")
